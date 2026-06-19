@@ -385,8 +385,27 @@ function logicalGridDims() {
 }
 
 // ── Draw ────────────────────────────────────────────────────────────────────
+function resetFit() {
+  const p = document.getElementById('panels');
+  if (p) { p.style.transform = 'none'; p.style.marginBottom = ''; }
+}
+function fitEmbed() {
+  if (!document.body.classList.contains('lock')) return;
+  const p = document.getElementById('panels');
+  if (!p) return;
+  const natural = p.offsetWidth;
+  const pad = 2 * parseFloat(getComputedStyle(document.body).paddingLeft || '0');
+  const avail = document.documentElement.clientWidth - pad;
+  if (avail > 0 && natural > avail) {
+    const sc = avail / natural;
+    p.style.transformOrigin = 'top left';
+    p.style.transform = 'scale(' + sc + ')';
+    p.style.marginBottom = (-(p.offsetHeight * (1 - sc))) + 'px';
+  }
+}
 function draw() {
   drawing = true;
+  resetFit();
   const status = document.getElementById('status');
   const g0 = document.getElementById('g0');
   const phys = document.getElementById('phys');
@@ -430,6 +449,7 @@ function draw() {
   drawFormula();
   drawArrow();
   drawLegend();
+  fitEmbed();
   setTimeout(() => { drawing = false; }, 0);
 }
 
@@ -442,7 +462,7 @@ function drawLogical(hovKeys) {
   const g = document.getElementById('g0');
   g.innerHTML = '';
   const { rows, cols } = logicalGridDims();
-  g.style.gridTemplateColumns = '30px repeat(' + cols + ', minmax(0, 46px))';
+  g.style.gridTemplateColumns = '30px repeat(' + cols + ', 46px)';
   g.appendChild(mk('div', 'hdr'));
   for (let c = 0; c < cols; c++) { const h = mk('div', 'hdr'); h.textContent = 'c' + c; g.appendChild(h); }
   for (let r = 0; r < rows; r++) {
@@ -490,7 +510,7 @@ function drawPhysical(hovKeys) {
     // In bank mode a cell is one 4-byte bank word holding elemsPerBank elements
     // laid out horizontally; otherwise a fixed 54px cell.
     const colW = ST.swizzle ? (ST.elemsPerBank * 48 + 8) : 54;
-    table.style.gridTemplateColumns = '44px repeat(' + ST.xVals.length + ', minmax(0, ' + colW + 'px))';
+    table.style.gridTemplateColumns = '44px repeat(' + ST.xVals.length + ', ' + colW + 'px)';
     table.appendChild(corner());
     for (const x of ST.xVals) table.appendChild(axHdr(String(x), false, `${ST.xAxis}=${x}`));
     for (const y of ST.yVals) {
@@ -755,6 +775,8 @@ function init() {
   exprInput.addEventListener('input', refresh);
   dtypeSel.addEventListener('change', refresh);
   swmodeSel.addEventListener('change', refresh);
+  window.addEventListener('resize', () => { resetFit(); fitEmbed(); });
+  window.addEventListener('load', () => { resetFit(); fitEmbed(); });
   // Deep-linking for embeds: ?preset=<index|label-slug>&notitle
   const params = new URLSearchParams(location.search);
   let presetIdx = 0;
