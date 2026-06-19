@@ -755,7 +755,26 @@ function init() {
   exprInput.addEventListener('input', refresh);
   dtypeSel.addEventListener('change', refresh);
   swmodeSel.addEventListener('change', refresh);
-  applyPreset(0);
+  // Deep-linking for embeds: ?preset=<index|label-slug>&notitle
+  const params = new URLSearchParams(location.search);
+  let presetIdx = 0;
+  const want = params.get('preset');
+  if (want !== null) {
+    const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (/^\d+$/.test(want)) {
+      presetIdx = Math.min(PRESETS.length - 1, Math.max(0, parseInt(want, 10)));
+    } else {
+      const w = slug(want);
+      const found = PRESETS.findIndex((p) => slug(p.label).includes(w));
+      if (found >= 0) presetIdx = found;
+    }
+  }
+  presetSel.value = presetIdx;
+  if (params.has('notitle')) {
+    const h1 = document.querySelector('h1');
+    if (h1) h1.style.display = 'none';
+  }
+  applyPreset(presetIdx);
 }
 
 init();
