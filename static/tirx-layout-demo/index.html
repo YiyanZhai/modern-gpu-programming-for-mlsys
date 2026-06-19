@@ -30,6 +30,13 @@
 <link rel="stylesheet" href="viz-base.css">
 <script src="viz-base.js"></script>
 <style>
+  /* embed mode (?notitle / ?lock) + width-responsive (no horizontal scroll) */
+  body.lock .preset-row, body.lock .main-controls, body.lock #status { display:none; }
+  body.notitle, body.lock { padding:10px; }
+  .panels { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .panel, .grid, #g0, #phys { min-width:0; }
+  @media(max-width:700px){ .panels { grid-template-columns:minmax(0,1fr); } }
+
   /* Demo-specific overrides */
   .ti {
     padding:5px 9px; border:1px solid var(--border); border-radius:5px;
