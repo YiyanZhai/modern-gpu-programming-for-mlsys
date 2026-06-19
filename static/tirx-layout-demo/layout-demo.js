@@ -403,6 +403,11 @@ function fitEmbed() {
     p.style.marginBottom = (-(p.offsetHeight * (1 - sc))) + 'px';
   }
 }
+function postHeight() {
+  if (window.parent === window) return;
+  const h = Math.ceil(Math.max(document.body.scrollHeight, document.documentElement.scrollHeight));
+  window.parent.postMessage({ tirxLayoutDemoHeight: h + 6 }, '*');
+}
 function draw() {
   drawing = true;
   resetFit();
@@ -450,6 +455,7 @@ function draw() {
   drawArrow();
   drawLegend();
   fitEmbed();
+  postHeight();
   setTimeout(() => { drawing = false; }, 0);
 }
 
@@ -775,8 +781,8 @@ function init() {
   exprInput.addEventListener('input', refresh);
   dtypeSel.addEventListener('change', refresh);
   swmodeSel.addEventListener('change', refresh);
-  window.addEventListener('resize', () => { resetFit(); fitEmbed(); });
-  window.addEventListener('load', () => { resetFit(); fitEmbed(); });
+  window.addEventListener('resize', () => { resetFit(); fitEmbed(); postHeight(); });
+  window.addEventListener('load', () => { resetFit(); fitEmbed(); postHeight(); });
   // Deep-linking for embeds: ?preset=<index|label-slug>&notitle
   const params = new URLSearchParams(location.search);
   let presetIdx = 0;
