@@ -405,8 +405,8 @@ function fitEmbed() {
 }
 function postHeight() {
   if (window.parent === window) return;
-  const h = Math.ceil(Math.max(document.body.scrollHeight, document.documentElement.scrollHeight));
-  window.parent.postMessage({ tirxLayoutDemoHeight: h + 6 }, '*');
+  const h = Math.ceil(document.body.scrollHeight);
+  window.parent.postMessage({ tirxLayoutDemoHeight: h + 4 }, '*');
 }
 function draw() {
   drawing = true;
